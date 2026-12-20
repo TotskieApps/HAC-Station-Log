@@ -89,8 +89,8 @@ const item=s=>{const k=[4,1,5,0,2,3,6,7].find(k=>KW[k].test(s));return k===undef
 const strip=(s,i)=>(i===null?s:s.replace(KW[i],'')).replace(/\b(the|is|are|has|have|a|an|not)\b(?! working)/g,'').replace(/\s+/g,' ').trim();
 const vm=t=>{V.msg=t;const e=$('#vs');if(e)e.textContent=t};
 const say=t=>new Promise(r=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.onend=u.onerror=()=>r();speechSynthesis.speak(u)});
-const hear=()=>new Promise(res=>{const r=new SR();r.lang='en-PH';r.maxAlternatives=3;r.onresult=e=>res([...e.results[0]].map(a=>a.transcript.toLowerCase().trim()));r.onerror=e=>{if(e.error=='not-allowed'){V.on=0;toast('Allow the microphone for this app')}res([])};r.onend=()=>res([]);V.rec=r;try{r.start()}catch(e){res([])}});
-async function ask(q,p,soft){for(let k=0;k<3;k++){if(!V.on)return null;vm(q);await say(k?'Sorry, please say it again.':q);if(!V.on)return null;vm('Listening…');for(const s of await hear()){const r=p(s);if(r!==null&&r!==undefined&&r!==''&&r!==false)return r}}
+const hear=lg=>new Promise(res=>{const r=new SR();r.lang=lg||'en-PH';r.maxAlternatives=3;r.onresult=e=>res([...e.results[0]].map(a=>a.transcript.toLowerCase().trim()));r.onerror=e=>{if(e.error=='not-allowed'){V.on=0;toast('Allow the microphone for this app')}res([])};r.onend=()=>res([]);V.rec=r;try{r.start()}catch(e){res([])}});
+async function ask(q,p,soft){for(let k=0;k<2;k++){if(!V.on)return null;vm(q);await say(q);if(!V.on)return null;await new Promise(r=>setTimeout(r,600));vm('🎤 Listening…');const hs=await hear(k?'en-US':'en-PH');if(hs.length)vm('Heard: '+hs[0]);for(const s of hs){const r=p(s);if(r!==null&&r!==undefined&&r!==''&&r!==false)return r}}
 if(!soft&&V.on){vm('Not understood. Please use the buttons.');await say('Sorry, I could not understand. Please use the buttons.');stopV()}return null}
 function stopV(){V.on=0;speechSynthesis.cancel();try{V.rec&&V.rec.abort()}catch(e){}vm('');render()}
 async function voice(){if(!SR)return toast('Voice needs Chrome on Android');f=nf();V.on=1;render();
