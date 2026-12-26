@@ -37,6 +37,7 @@ const def=()=>({laps:LAPS(),stock:[[27,5,0,''],[27,9,1,'7 Xprinter XP-T80A, 2 Gp
 const load=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(K))}catch(e){}if(!(s&&s.stock))s=def();if(!s.laps){s.laps=LAPS();s.stock[0][2]=0;if(s.stock[0][3]=='S/N pending')s.stock[0][3]=''}return s};
 let S=load(),tab=0,V={on:0,msg:''},viewT=null,lf='all',f=nf();
 function sync(){S.stock[0][1]=S.laps.filter(l=>l.st=='spare').length;S.stock[0][2]=S.laps.filter(l=>l.st=='defective').length}rebuild();sync();
+if(!ITEMS.some(n=>n.toLowerCase().replace(/ /g,'')=='mousepad')){(S.extra=S.extra||[]).push({n:'Mouse Pad'});S.stock.push([27,0,0,'']);rebuild();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 const sp=()=>S.laps.filter(l=>l.st=='spare');
 const lapTxt=()=>'Spare '+(sp().map(l=>l.sn).join(', ')||'none')+'. Defective, awaiting return: '+(S.laps.filter(l=>l.st=='defective').map(l=>l.sn+(l.t?' (Table '+l.t+')':'')).join(', ')||'none')+'.';
 const LS={spare:'Spare',assigned:'Assigned',defective:'Defective',returned:'Returned'};
@@ -116,7 +117,7 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const W={zero:0,one:1,won:1,two:2,to:2,too:2,three:3,four:4,for:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100};
 function num(s){const m=s.match(/\d+/);if(m)return+m[0];let n=0,g=0;for(const w of s.replace(/-/g,' ').split(/\s+/)){if(w in W){g=1;n=w=='hundred'?(n||1)*100:n+W[w]}}return g?n:null}
 const KW=[/laptops?|computers?/,/printers?/,/(barcode )?scanners?/,/\b(usb )?hubs?\b/,/cables?/,/(thermal )?paper( rolls?)?|rolls?/,/mouse|mice/,/keyboards?/];
-const item=s=>{const k=[4,1,5,0,2,3,6,7].find(k=>KW[k].test(s));if(k!==undefined)return k;const x=(S.extra||[]).findIndex(e=>s.includes(e.n.toLowerCase()));return x<0?null:8+x};
+const item=s=>{if(/mouse ?pad/.test(s)){const m=ITEMS.findIndex(n=>/mouse ?pad/i.test(n));if(m>=0)return m}const k=[4,1,5,0,2,3,6,7].find(k=>KW[k].test(s));if(k!==undefined)return k;const x=(S.extra||[]).findIndex(e=>s.includes(e.n.toLowerCase()));return x<0?null:8+x};
 const strip=(s,i)=>(i===null?s:s.replace(KW[i]||SHORT[i].toLowerCase(),'')).replace(/\b(the|is|are|has|have|a|an|not)\b(?! working)/g,'').replace(/\s+/g,' ').trim();
 const vm=t=>{V.msg=t;const e=$('#vs');if(e)e.textContent=t};
 const say=t=>new Promise(r=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.onend=u.onerror=()=>r();speechSynthesis.speak(u)});
